@@ -1,4 +1,4 @@
-import type { Key, KeyMap } from 'slashvibe-react';
+import type { Key, KeyMap } from '@nathacks/slashvibe-react';
 import type { Doom } from './doom';
 
 // Doom's key codes (linuxdoom doomdef.h).

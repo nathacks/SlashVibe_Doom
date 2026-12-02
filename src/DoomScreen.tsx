@@ -1,5 +1,5 @@
+import { Box, Text, useKeys } from '@nathacks/slashvibe-react';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
-import { Box, Text, useKeys } from 'slashvibe-react';
 import { createControls } from './controls';
 import type { Doom } from './doom';
 

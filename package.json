@@ -16,7 +16,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "slashvibe": "file:vendor/slashvibe-0.1.0.tgz",
-    "slashvibe-react": "npm:@nathacks/slashvibe-react@0.5.0"
+    "@nathacks/slashvibe-react": "0.5.1"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",

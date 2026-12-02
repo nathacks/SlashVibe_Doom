@@ -1,7 +1,7 @@
 # DOOM for SlashVibe
 
 id Software's [DOOM](https://github.com/id-software/doom) (linuxdoom-1.10) on the SlashVibe device,
-drawn with `slashvibe-react`.
+drawn with [`@nathacks/slashvibe-react`](https://www.npmjs.com/package/@nathacks/slashvibe-react).
 
 ```
 linuxdoom-1.10 + doom/i_slashvibe.c → wasm32 (src/doom.wasm) → 320×200 indexed frame → PNG → <img> → slashvibe-react → device

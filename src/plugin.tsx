@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { runPlugin } from 'slashvibe-react/node';
+import { runPlugin } from '@nathacks/slashvibe-react/node';
 import { DoomScreen } from './DoomScreen';
 import { createDoom } from './doom';
 

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { type Key, KeyRouter } from 'slashvibe-react';
-import { createHeadlessHost, initRasterForDev, renderHeadless } from 'slashvibe-react/dev';
+import { type Key, KeyRouter } from '@nathacks/slashvibe-react';
+import { createHeadlessHost, initRasterForDev, renderHeadless } from '@nathacks/slashvibe-react/dev';
 import { createControls } from '../src/controls';
 import { DoomScreen } from '../src/DoomScreen';
 import { createDoom, iwadName } from '../src/doom';
