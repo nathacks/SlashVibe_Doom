@@ -20,8 +20,8 @@ wasm32 is on purpose: linuxdoom stores pointers in `int` and breaks on 64-bit.
 | **VOICE** | use (open doors, switches)               |
 | **STOP**  | menu (Escape)                            |
 
-The joystick sends one direction at a time. To walk and turn, roll the stick from UP or DOWN to the side:
-the walk goes on until the stick is back in the center. Buttons never start or stop a move.
+The joystick sends one direction at a time: UP / DOWN walk, LEFT / RIGHT turn in place, and a new direction
+replaces the previous one. Back in the center stops the move. Buttons never start or stop a move.
 
 ## Commands
 

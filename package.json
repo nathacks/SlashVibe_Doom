@@ -13,10 +13,10 @@
     "lint": "biome check ."
   },
   "dependencies": {
+    "@nathacks/slashvibe-react": "0.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "slashvibe": "file:vendor/slashvibe-0.1.0.tgz",
-    "@nathacks/slashvibe-react": "0.5.1"
+    "slashvibe": "file:vendor/slashvibe-0.1.0.tgz"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",

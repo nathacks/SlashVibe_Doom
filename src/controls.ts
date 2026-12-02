@@ -30,18 +30,10 @@ const BUTTONS: Partial<Record<Key, number[]>> = {
   KEY3: [DOOM_KEY.escape],
 };
 
-// The controller can report the stick centered for an instant while it rolls from one side to another,
+// The controller can report the stick centered for an instant while it moves from one side to another,
 // or while a button is down: in the game a center only counts once it lasts this long with no button held.
 const CENTER_DELAY_MS = 120;
 
-/**
- * The joystick has five positions (center, up, down, left, right), never a diagonal. In the game:
- * - UP / DOWN walk forward / back,
- * - LEFT / RIGHT turn; rolled there from UP or DOWN, the walk goes on,
- * - back to the center stops everything.
- * Buttons only press their own keys: they never start or stop a move.
- * In menus the stick is plain arrow keys.
- */
 export function createControls(doom: Pick<Doom, 'key' | 'inGame'>): KeyMap {
   let stick: Direction | null = null;
   let walkKey: number | null = null;
@@ -90,12 +82,13 @@ export function createControls(doom: Pick<Doom, 'key' | 'inGame'>): KeyMap {
       hold(null, null);
     }
 
+    // One direction at a time, like the joystick: a new one replaces the walk or the turn, never adds to it.
     const arrow = ARROWS[direction];
 
     if (direction === 'UP' || direction === 'DOWN') {
       hold(arrow, null);
     } else {
-      hold(walkKey, arrow);
+      hold(null, arrow);
     }
   }
 
