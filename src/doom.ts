@@ -5,6 +5,8 @@ export interface DoomOptions {
   wad: Uint8Array;
   wadName: string;
   log: (message: string, level?: 'info' | 'warn' | 'error') => void;
+  // Signed 16-bit little-endian mono PCM at AUDIO_RATE, whole AUDIO_CHUNK_BYTES chunks, one call per tic.
+  audio?: (pcm: Uint8Array) => void;
 }
 
 export interface Doom {
@@ -27,6 +29,7 @@ interface DoomExports {
   doom_screen(): number;
   doom_palette(): number;
   doom_frame(): number;
+  doom_audio(count: number): number;
 }
 
 interface OpenFile {
@@ -43,6 +46,13 @@ class DoomExit extends Error {
 const SCREEN_WIDTH = 320;
 const SCREEN_HEIGHT = 200;
 const TIC_MS = 1000 / 35;
+export const AUDIO_RATE = 32000;
+// The device speaker takes 20 ms chunks; a partial one gets padded with silence.
+const AUDIO_CHUNK_MS = 20;
+const AUDIO_CHUNK_SAMPLES = (AUDIO_RATE * AUDIO_CHUNK_MS) / 1000;
+export const AUDIO_CHUNK_BYTES = AUDIO_CHUNK_SAMPLES * 2;
+const AUDIO_LEAD_CHUNKS = 2;
+const MAX_AUDIO_CHUNKS = 5;
 
 // The WAD names linuxdoom's IdentifyVersion looks for in its working directory.
 const KNOWN_WADS = ['doom2f.wad', 'doom2.wad', 'plutonia.wad', 'tnt.wad', 'doomu.wad', 'doom.wad', 'doom1.wad'];
@@ -71,6 +81,7 @@ export function createDoom(options: DoomOptions): Doom {
   let lastFrame = -1;
   let frameUrl: string | null = null;
   let failure: string | null = null;
+  let audioAt = 0;
 
   function notify() {
     for (const listener of listeners) {
@@ -127,6 +138,31 @@ export function createDoom(options: DoomOptions): Doom {
     }
   }
 
+  // Mixes the 20 ms chunks wall time says are due: the speaker gets real time, whatever the timer jitter.
+  function readAudio(exports: DoomExports) {
+    if (!options.audio) {
+      return;
+    }
+
+    const now = performance.now();
+    let chunks = Math.floor((now - audioAt) / AUDIO_CHUNK_MS);
+
+    // After a stall, drop the backlog instead of playing late from then on.
+    if (chunks > MAX_AUDIO_CHUNKS) {
+      chunks = MAX_AUDIO_CHUNKS;
+      audioAt = now - chunks * AUDIO_CHUNK_MS;
+    }
+
+    if (chunks <= 0) {
+      return;
+    }
+
+    audioAt += chunks * AUDIO_CHUNK_MS;
+
+    const address = exports.doom_audio(chunks * AUDIO_CHUNK_SAMPLES);
+    options.audio(new Uint8Array(exports.memory.buffer, address, chunks * AUDIO_CHUNK_BYTES).slice());
+  }
+
   function scheduleTick() {
     // TryRunTics busy-waits for the next tic: wake just after its boundary so the event loop never spins.
     const untilNextTic = TIC_MS - (performance.now() % TIC_MS) + 1;
@@ -140,6 +176,7 @@ export function createDoom(options: DoomOptions): Doom {
       }
 
       instance.doom_tick();
+      readAudio(instance);
       readFrame(instance);
     });
 
@@ -161,6 +198,7 @@ export function createDoom(options: DoomOptions): Doom {
       }
 
       running = true;
+      audioAt = performance.now() - AUDIO_LEAD_CHUNKS * AUDIO_CHUNK_MS;
 
       if (!instance) {
         guarded(boot);

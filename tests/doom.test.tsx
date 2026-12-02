@@ -4,7 +4,7 @@ import { type Key, KeyRouter } from '@nathacks/slashvibe-react';
 import { createHeadlessHost, initRasterForDev, renderHeadless } from '@nathacks/slashvibe-react/dev';
 import { createControls } from '../src/controls';
 import { DoomScreen } from '../src/DoomScreen';
-import { createDoom, iwadName } from '../src/doom';
+import { AUDIO_CHUNK_BYTES, AUDIO_RATE, createDoom, iwadName } from '../src/doom';
 
 const TIC_MS = 1000 / 35;
 
@@ -138,15 +138,18 @@ test('in a menu the joystick is plain arrows, and a walk in progress stops', () 
 
 test('Doom boots Freedoom, draws frames and reaches the device screen', async () => {
   const logs: string[] = [];
+  const audio: Uint8Array[] = [];
   const doom = createDoom({
     wasm: readFileSync('src/doom.wasm'),
     wad: readFileSync('wad/freedoom1.wad'),
     wadName: 'freedoom1.wad',
     log: (message) => logs.push(message),
+    audio: (pcm) => audio.push(pcm),
   });
 
   await initRasterForDev();
   const host = createHeadlessHost();
+  const startedAt = performance.now();
   const screen = renderHeadless(<DoomScreen doom={doom} />, host);
 
   // Title, then ESC opens the menu and ENTER starts a new game.
@@ -165,11 +168,20 @@ test('Doom boots Freedoom, draws frames and reaches the device screen', async ()
   const jpeg = await screen.jpeg();
   writeFileSync(`${process.env.TMPDIR ?? '/tmp'}/doom-frame.jpg`, jpeg);
   doom.stop();
+  const elapsedMs = performance.now() - startedAt;
 
   expect(doom.error()).toBeNull();
   expect(title).toStartWith('data:image/png;base64,');
   expect(doom.frame()).not.toBe(title);
   expect(logs.join('\n')).toContain('V_Init');
+
+  // The menu keys play sounds. Audio never runs ahead of wall time (+40 ms lead), else the speaker lags more and more;
+  // the new-game wipe blocks ~1 s and its backlog is dropped.
+  const samples = audio.flatMap((pcm) => [...new Int16Array(pcm.buffer, pcm.byteOffset, pcm.length / 2)]);
+  expect((samples.length * 1000) / AUDIO_RATE).toBeLessThanOrEqual(elapsedMs + 60);
+  expect(samples.length).toBeGreaterThan(AUDIO_RATE);
+  expect(samples.some((sample) => sample !== 0)).toBe(true);
+  expect(audio.every((pcm) => pcm.length % AUDIO_CHUNK_BYTES === 0)).toBe(true);
 }, 30000);
 
 test('E2M1 renders: its start puts the view on a wall vertex', async () => {

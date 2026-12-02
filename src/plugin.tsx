@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { runPlugin } from '@nathacks/slashvibe-react/node';
+import sv from 'slashvibe';
 import { DoomScreen } from './DoomScreen';
-import { createDoom } from './doom';
+import { AUDIO_CHUNK_BYTES, createDoom } from './doom';
 
 function pluginDir(): string {
   const script = process.argv[1] ?? '';
@@ -24,6 +25,16 @@ runPlugin(
       wad: readFileSync(wadPath),
       wadName: path.basename(wadPath),
       log: (message, level) => host.log(message, level),
+      // Not host.playSpeaker: its 20 ms setInterval runs ~30% slow under the game loop, so audio lags and starves.
+      audio: (pcm) => {
+        if (!host.visible.get()) {
+          return;
+        }
+
+        for (let offset = 0; offset < pcm.length; offset += AUDIO_CHUNK_BYTES) {
+          sv.device.sendSpeaker(pcm.subarray(offset, offset + AUDIO_CHUNK_BYTES));
+        }
+      },
     });
 
     return { element: <DoomScreen doom={doom} />, stop: () => doom.stop() };
