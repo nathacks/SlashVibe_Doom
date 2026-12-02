@@ -1,0 +1,32 @@
+{
+  "name": "doom",
+  "private": true,
+  "type": "module",
+  "license": "GPL-2.0-only",
+  "scripts": {
+    "build:wasm": "sh doom/build.sh",
+    "build": "bun scripts/build.ts",
+    "sync": "bun run build && mkdir -p ~/.slashvibe/plugins && rsync -a --delete --exclude .DS_Store dist/doom/ ~/.slashvibe/plugins/doom/",
+    "smoke": "bun run build && node scripts/smoke-node.cjs",
+    "test": "bun test",
+    "typecheck": "tsc",
+    "lint": "biome check ."
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "slashvibe": "file:vendor/slashvibe-0.1.0.tgz",
+    "slashvibe-react": "npm:@nathacks/slashvibe-react@0.5.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "slashvibe": "file:vendor/slashvibe-0.1.0.tgz"
+  }
+}

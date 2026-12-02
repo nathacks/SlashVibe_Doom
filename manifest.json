@@ -1,0 +1,16 @@
+{
+  "id": "dev.nathacks.doom",
+  "displayName": "DOOM",
+  "entry": "plugin",
+  "version": "0.1.0",
+  "author": "NatHacks",
+  "description": "id Software's DOOM (linuxdoom-1.10, GPL) on the device. Plays Freedoom by default, or your own IWAD.",
+  "config": [
+    {
+      "key": "doom.wad",
+      "title": "Your own IWAD file (doom.wad, doom2.wad…; empty = Freedoom). Restart the plugin after a change.",
+      "type": "string",
+      "defaultValue": ""
+    }
+  ]
+}
