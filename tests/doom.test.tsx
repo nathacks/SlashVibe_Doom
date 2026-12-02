@@ -54,23 +54,23 @@ test('letting go of the stick stops the walk and the turn', async () => {
   keys.release('LEFT');
   await sleep(AFTER_GRACE_MS);
 
-  expect(events).toEqual(['down 173', 'down 172', 'up 173', 'up 172']);
+  expect(events).toEqual(['down 173', 'up 173', 'down 172', 'up 172']);
 });
 
-test('walking back, the stick can still turn', async () => {
+test('rolling from a walk to the side stops the walk and turns in place', async () => {
   const { events, keys } = recordControls();
 
   keys.press('DOWN');
   roll(keys, 'DOWN', 'RIGHT');
   await sleep(AFTER_GRACE_MS);
 
-  expect(events).toEqual(['down 175', 'down 174']);
+  expect(events).toEqual(['down 175', 'up 175', 'down 174']);
 
   roll(keys, 'RIGHT', 'DOWN');
   keys.release('DOWN');
   await sleep(AFTER_GRACE_MS);
 
-  expect(events).toEqual(['down 175', 'down 174', 'up 174', 'up 175']);
+  expect(events).toEqual(['down 175', 'up 175', 'down 174', 'down 175', 'up 174', 'up 175']);
 });
 
 test('UP and DOWN swap the walk, a side push alone turns in place', async () => {
