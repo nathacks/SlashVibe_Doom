@@ -1,6 +1,6 @@
 import { cpSync } from 'node:fs';
 import path from 'node:path';
-import { buildPlugin } from '@nathacks/slashvibe-react/build';
+import { buildPlugin } from 'slashvibe-react/build';
 
 // A self-contained Bun executable by default; --engine=node builds main.js for the user's Node instead.
 const engineFlag = process.argv.find((argument) => argument.startsWith('--engine='));
